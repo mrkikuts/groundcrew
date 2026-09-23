@@ -1,0 +1,128 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button, Switch, Typography } from 'heroui-native';
+import { Bell, Languages, LogOut, MapPin, User } from 'lucide-react-native';
+import { ScrollView, View } from 'react-native';
+
+import { AppHeader } from '@/components/AppHeader';
+import { ErrorState, LoadingState } from '@/components/ScreenState';
+import { useAuth } from '@/lib/auth-context';
+import { bilt } from '@/lib/bilt';
+import { useWorkerData } from '@/lib/worker-data';
+
+const languages = [
+  { code: 'ET', label: 'Eesti' },
+  { code: 'EN', label: 'English' },
+  { code: 'LV', label: 'Latviešu' },
+] as const;
+
+export default function SettingsScreen() {
+  const worker = useWorkerData();
+  const { signOut } = useAuth();
+  const queryClient = useQueryClient();
+  const updateProfile = useMutation({
+    mutationFn: async (updates: { language?: 'ET' | 'EN' | 'LV'; geotag_photos?: boolean }) => {
+      const { error } = await bilt
+        .from('worker_profiles')
+        .update({ ...updates, updated_at: new Date().toISOString() })
+        .eq('user_id', worker.data!.profile.user_id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['worker-data'] }),
+  });
+
+  if (worker.isPending) return <LoadingState label="Loading preferences…" />;
+  if (worker.isError)
+    return <ErrorState message={worker.error.message} onRetry={() => void worker.refetch()} />;
+
+  return (
+    <View className="bg-background flex-1">
+      <AppHeader />
+      <ScrollView
+        contentContainerClassName="gap-5 px-5 pb-safe-offset-28 pt-6"
+        showsVerticalScrollIndicator={false}
+      >
+        <View>
+          <Typography className="text-accent mb-1 text-xs font-bold">Worker preferences</Typography>
+          <Typography className="text-foreground text-3xl font-bold tracking-tight">
+            Settings
+          </Typography>
+        </View>
+
+        <View className="border-border bg-surface rounded-2xl border p-4">
+          <View className="flex-row items-center gap-3">
+            <View className="bg-accent-soft h-11 w-11 items-center justify-center rounded-full">
+              <User size={20} className="text-accent" />
+            </View>
+            <View>
+              <Typography className="text-foreground font-semibold">
+                {worker.data.profile.full_name}
+              </Typography>
+              <Typography className="text-muted text-xs">
+                {worker.data.sites.length} assigned sites
+              </Typography>
+            </View>
+          </View>
+        </View>
+
+        <View className="border-border bg-surface gap-3 rounded-2xl border p-4">
+          <View className="flex-row items-center gap-2">
+            <Languages size={18} className="text-accent" />
+            <Typography className="text-foreground font-semibold">Language you speak</Typography>
+          </View>
+          <View className="flex-row gap-2">
+            {languages.map((language) => (
+              <Button
+                key={language.code}
+                className="flex-1 px-2"
+                size="sm"
+                variant={worker.data.profile.language === language.code ? 'primary' : 'secondary'}
+                onPress={() => updateProfile.mutate({ language: language.code })}
+              >
+                <Button.Label>{language.label}</Button.Label>
+              </Button>
+            ))}
+          </View>
+        </View>
+
+        <View className="border-border bg-surface overflow-hidden rounded-2xl border">
+          <View className="flex-row items-center gap-3 p-4">
+            <MapPin size={19} className="text-accent" />
+            <View className="min-w-0 flex-1">
+              <Typography className="text-foreground text-sm font-semibold">
+                Stamp photos with location
+              </Typography>
+              <Typography className="text-muted text-xs">
+                Adds the capture position to proof records.
+              </Typography>
+            </View>
+            <Switch
+              isSelected={worker.data.profile.geotag_photos}
+              onSelectedChange={(value) => updateProfile.mutate({ geotag_photos: value })}
+            />
+          </View>
+          <View className="border-border flex-row items-center gap-3 border-t p-4 opacity-55">
+            <Bell size={19} className="text-accent" />
+            <View className="min-w-0 flex-1">
+              <Typography className="text-foreground text-sm font-semibold">
+                Morning reminders
+              </Typography>
+              <Typography className="text-muted text-xs">
+                Coming with crew notifications.
+              </Typography>
+            </View>
+            <Switch isSelected={false} isDisabled />
+          </View>
+        </View>
+
+        {updateProfile.isError ? (
+          <Typography className="text-danger text-sm">{updateProfile.error.message}</Typography>
+        ) : null}
+
+        <Button variant="secondary" onPress={() => void signOut()}>
+          <LogOut size={18} />
+          <Button.Label>Sign out</Button.Label>
+        </Button>
+      </ScrollView>
+    </View>
+  );
+}

@@ -10,12 +10,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   return {
     ...config,
-    name: 'GroundCrew',
-    slug: 'groundcrew',
+    name: 'Goldman Stocks Worker',
+    slug: 'goldman-stocks-worker',
     version: process.env.BILT_APP_VERSION ?? '1.0.0',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
-    scheme: 'groundcrew',
+    scheme: 'goldmanstocks',
     runtimeVersion: {
       policy: 'appVersion',
     },
@@ -40,7 +40,23 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       appStoreAppId: process.env.BILT_APP_STORE_APP_ID,
     },
-    plugins: ['expo-router', 'expo-font', ...nativePlugins],
+    plugins: [
+      'expo-router',
+      'expo-font',
+      'expo-splash-screen',
+      [
+        'expo-image-picker',
+        { cameraPermission: 'Allow Goldman Stocks to photograph completed work and new plants.' },
+      ],
+      [
+        'expo-location',
+        {
+          locationWhenInUsePermission:
+            'Allow Goldman Stocks to stamp proof photos and plant locations.',
+        },
+      ],
+      ...nativePlugins,
+    ],
     experiments: {
       typedRoutes: true,
       reactCompiler: true,

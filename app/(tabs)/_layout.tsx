@@ -1,42 +1,90 @@
-import { Home } from 'lucide-react-native';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
+import { CalendarDays, Camera, Leaf, MapPin, Settings } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useThemeColor } from 'heroui-native';
-import { useUniwind } from 'uniwind';
+import { Pressable, View } from 'react-native';
+
+import { LoadingState } from '@/components/ScreenState';
+import { useAuth } from '@/lib/auth-context';
 
 export default function TabLayout() {
-  const { theme } = useUniwind();
-  const [background, foreground, border, accent, muted] = useThemeColor([
+  const { isLoading, user } = useAuth();
+  const [background, foreground, border, accent, muted, accentForeground] = useThemeColor([
     'background',
     'foreground',
     'border',
     'accent',
     'muted',
+    'accent-foreground',
   ]);
+
+  if (isLoading) return <LoadingState />;
+  if (!user) return <Redirect href="/sign-in" />;
 
   return (
     <>
-      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      {/* oxlint-disable-next-line react/style-prop-object -- Expo StatusBar's `style` API takes an appearance string. */}
+      <StatusBar style="dark" />
       <Tabs
         screenOptions={{
-          headerStyle: { backgroundColor: background },
-          headerTintColor: foreground,
-          headerTitleStyle: { color: foreground },
-          headerShadowVisible: false,
+          headerShown: false,
           sceneStyle: { backgroundColor: background },
           tabBarStyle: {
             backgroundColor: background,
             borderTopColor: border,
+            height: 72,
+            paddingBottom: 8,
+            paddingTop: 7,
+            shadowColor: foreground,
+            shadowOpacity: 0.06,
+            shadowRadius: 12,
+            elevation: 8,
           },
           tabBarActiveTintColor: accent,
           tabBarInactiveTintColor: muted,
+          tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
         }}
       >
         <Tabs.Screen
+          name="locations"
+          options={{
+            title: 'Locations',
+            tabBarIcon: ({ color, size }) => <MapPin color={color} size={size ?? 22} />,
+          }}
+        />
+        <Tabs.Screen
           name="index"
           options={{
-            title: 'Home',
-            tabBarIcon: ({ color, size }) => <Home color={color} size={size ?? 24} />,
+            title: 'My day',
+            tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size ?? 22} />,
+          }}
+        />
+        <Tabs.Screen
+          name="camera"
+          options={{
+            title: '',
+            tabBarIcon: () => <Camera color={accentForeground} size={27} />,
+            tabBarButton: ({ ref: _ref, ...props }) => (
+              <Pressable {...props} accessibilityRole="button" className="flex-1 items-center">
+                <View className="border-background bg-accent -mt-7 h-16 w-16 items-center justify-center rounded-full border-4 shadow-lg">
+                  <Camera color={accentForeground} size={27} />
+                </View>
+              </Pressable>
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="plants"
+          options={{
+            title: 'Plants',
+            tabBarIcon: ({ color, size }) => <Leaf color={color} size={size ?? 22} />,
+          }}
+        />
+        <Tabs.Screen
+          name="settings"
+          options={{
+            title: 'Settings',
+            tabBarIcon: ({ color, size }) => <Settings color={color} size={size ?? 22} />,
           }}
         />
       </Tabs>
