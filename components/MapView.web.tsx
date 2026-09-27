@@ -210,6 +210,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
   ref,
 ) {
   const [internalRegion, setInternalRegion] = useState(initialRegion);
+  const [selectedMarkerKey, setSelectedMarkerKey] = useState<string | null>(null);
   const activeRegion = region ?? internalRegion;
   const activeZoom = zoomLevel ?? regionToZoom(activeRegion);
   const mapHeight = getNumericStyleHeight(style);
@@ -284,6 +285,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
 
   const handleClick = useCallback(
     ({ latLng }: { latLng: Point }) => {
+      setSelectedMarkerKey(null);
       onPress?.({ coordinate: pointToLatLng(latLng) });
     },
     [onPress],
@@ -305,30 +307,37 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
         maxZoom={zoomEnabled ? maxZoomLevel : activeZoom}
         zoomSnap={zoomEnabled}
         onBoundsChanged={handleBoundsChanged}
-        onClick={onPress ? handleClick : undefined}
+        onClick={handleClick}
       >
         <GeoJson
           data={overlayData}
           styleCallback={(feature: GeoJsonFeature) => feature.properties.svgAttributes}
         />
 
-        {markers.map((marker, index) => (
-          <Marker
-            key={markerKey(marker, index)}
-            anchor={regionToCenter(marker.coordinate)}
-            color={getMarkerColor(marker.color)}
-            onClick={() => {
-              marker.onPress?.(marker);
-              onMarkerPress?.(marker);
-            }}
-          />
-        ))}
+        {markers.map((marker, index) => {
+          const key = markerKey(marker, index);
 
-        {markers
-          .filter((marker) => marker.title || marker.description)
-          .map((marker, index) => (
+          return (
+            <Marker
+              key={key}
+              anchor={regionToCenter(marker.coordinate)}
+              color={getMarkerColor(marker.color)}
+              onClick={() => {
+                setSelectedMarkerKey(key);
+                marker.onPress?.(marker);
+                onMarkerPress?.(marker);
+              }}
+            />
+          );
+        })}
+
+        {markers.map((marker, index) => {
+          const key = markerKey(marker, index);
+          if (key !== selectedMarkerKey || (!marker.title && !marker.description)) return null;
+
+          return (
             <Overlay
-              key={`label-${markerKey(marker, index)}`}
+              key={`label-${key}`}
               anchor={regionToCenter(marker.coordinate)}
               offset={[12, -56]}
             >
@@ -356,7 +365,8 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
                 ) : null}
               </View>
             </Overlay>
-          ))}
+          );
+        })}
       </Map>
     </View>
   );
