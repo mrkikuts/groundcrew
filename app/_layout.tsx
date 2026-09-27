@@ -158,6 +158,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ contentStyle: { backgroundColor: '#F6F7F2' } }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+              <Stack.Screen name="calendar" options={{ headerShown: false }} />
               <Stack.Screen
                 name="plant/new"
                 options={{ title: t('navigation.registerPlant'), presentation: 'modal' }}

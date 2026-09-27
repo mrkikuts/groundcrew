@@ -1,7 +1,8 @@
-import { CloudSun } from 'lucide-react-native';
-import { Typography, useThemeColor } from 'heroui-native';
+import { CalendarDays, ChevronLeft, ChevronRight, CloudSun } from 'lucide-react-native';
+import { Button, Typography, useThemeColor } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, Pressable, View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { AppHeader } from '@/components/AppHeader';
@@ -14,12 +15,21 @@ export default function MyDayScreen() {
   const { t, i18n } = useTranslation();
   const worker = useWorkerData();
   const accentForeground = useThemeColor('accent-foreground');
-  const week = useMemo(
-    () => Array.from({ length: 7 }, (_, index) => addDays(startOfWeek(new Date()), index)),
-    [],
-  );
+  const currentWeekStart = useMemo(() => startOfWeek(new Date()), []);
   const today = isoDate(new Date());
   const [selectedDate, setSelectedDate] = useState(today);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const week = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, index) => addDays(currentWeekStart, weekOffset * 7 + index)),
+    [currentWeekStart, weekOffset],
+  );
+
+  function showWeek(offset: number) {
+    const nextWeek = Math.max(0, Math.min(1, offset));
+    setWeekOffset(nextWeek);
+    setSelectedDate(nextWeek === 0 ? today : isoDate(addDays(currentWeekStart, 7)));
+  }
 
   if (worker.isPending) return <LoadingState />;
   if (worker.isError)
@@ -49,34 +59,65 @@ export default function MyDayScreen() {
           </Typography>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-2"
-        >
-          {week.map((date) => {
-            const value = isoDate(date);
-            const active = value === selectedDate;
-            return (
-              <Pressable
-                key={value}
-                onPress={() => setSelectedDate(value)}
-                className={`min-w-14 items-center rounded-xl border px-3 py-2.5 ${active ? 'border-accent bg-accent' : 'border-border bg-surface'}`}
-              >
-                <Typography
-                  className={`text-xs font-semibold ${active ? 'text-accent-foreground' : 'text-foreground'}`}
+        <View className="gap-3">
+          <View className="flex-row items-center justify-between">
+            <Button
+              size="sm"
+              variant="secondary"
+              onPress={() => showWeek(weekOffset - 1)}
+              isDisabled={weekOffset === 0}
+              accessibilityLabel={t('home.previousWeek')}
+            >
+              <ChevronLeft size={17} />
+            </Button>
+            <Typography className="text-foreground text-sm font-semibold">
+              {weekOffset === 0 ? t('home.thisWeek') : t('home.nextWeek')}
+            </Typography>
+            <Button
+              size="sm"
+              variant="secondary"
+              onPress={() => showWeek(weekOffset + 1)}
+              isDisabled={weekOffset === 1}
+              accessibilityLabel={t('home.nextWeek')}
+            >
+              <ChevronRight size={17} />
+            </Button>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2"
+          >
+            {week.map((date) => {
+              const value = isoDate(date);
+              const active = value === selectedDate;
+              return (
+                <Pressable
+                  key={value}
+                  onPress={() => setSelectedDate(value)}
+                  className={`min-w-14 items-center rounded-xl border px-3 py-2.5 ${active ? 'border-accent bg-accent' : 'border-border bg-surface'}`}
                 >
-                  {weekdayShort(date, i18n.language)}
-                </Typography>
-                <Typography
-                  className={`mt-1 text-xs ${active ? 'text-accent-foreground/75' : 'text-muted'}`}
-                >
-                  {date.getDate()}
-                </Typography>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+                  <Typography
+                    className={`text-xs font-semibold ${active ? 'text-accent-foreground' : 'text-foreground'}`}
+                  >
+                    {weekdayShort(date, i18n.language)}
+                  </Typography>
+                  <Typography
+                    className={`mt-1 text-xs ${active ? 'text-accent-foreground/75' : 'text-muted'}`}
+                  >
+                    {date.getDate()}
+                  </Typography>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          <Button variant="secondary" onPress={() => router.push('/calendar')}>
+            <CalendarDays size={18} />
+            <Button.Label>{t('home.openCalendar')}</Button.Label>
+          </Button>
+        </View>
 
         <View className="border-accent/25 bg-accent-soft flex-row items-center gap-3 rounded-2xl border p-4">
           <CloudSun color={accentForeground} size={22} />
