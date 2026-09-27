@@ -100,12 +100,15 @@ config.server = {
 
 const defaultResolveRequest = config.resolver.resolveRequest;
 
-const shouldResolveEmpty = (moduleName, platform) =>
+const shouldResolveEmpty = (context, moduleName, platform) =>
   (moduleName === 'react-native-maps' && platform === 'web') ||
-  (moduleName === 'posthog-js' && platform !== 'web');
+  (moduleName === 'posthog-js' && platform !== 'web') ||
+  (moduleName === 'expo' &&
+    platform === 'web' &&
+    context.originModulePath.endsWith('/expo-router/build/link/preview/native.js'));
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (shouldResolveEmpty(moduleName, platform)) {
+  if (shouldResolveEmpty(context, moduleName, platform)) {
     return { type: 'empty' };
   }
 
