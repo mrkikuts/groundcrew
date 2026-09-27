@@ -28,6 +28,7 @@ import { initPostHog } from '@/lib/posthog';
 import { registerServiceWorker } from '@/lib/registerServiceWorker';
 import { reportErrorToParent } from '@/lib/reportPreviewError';
 import { InstallPrompt } from '@/components/InstallPrompt';
+import { JobReminderProvider } from '@/components/JobReminderProvider';
 import { LanguageSync } from '@/components/LanguageSync';
 import { AuthProvider } from '@/lib/auth-context';
 
@@ -154,18 +155,20 @@ export default function RootLayout() {
       <HeroUINativeProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <LanguageSync />
-            <Stack screenOptions={{ contentStyle: { backgroundColor: '#F6F7F2' } }}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-              <Stack.Screen name="calendar" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="plant/new"
-                options={{ title: t('navigation.registerPlant'), presentation: 'modal' }}
-              />
-              <Stack.Screen name="plant/[id]" options={{ title: t('navigation.plantDetails') }} />
-            </Stack>
-            <InstallPrompt />
+            <JobReminderProvider>
+              <LanguageSync />
+              <Stack screenOptions={{ contentStyle: { backgroundColor: '#F6F7F2' } }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+                <Stack.Screen name="calendar" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="plant/new"
+                  options={{ title: t('navigation.registerPlant'), presentation: 'modal' }}
+                />
+                <Stack.Screen name="plant/[id]" options={{ title: t('navigation.plantDetails') }} />
+              </Stack>
+              <InstallPrompt />
+            </JobReminderProvider>
           </AuthProvider>
         </QueryClientProvider>
       </HeroUINativeProvider>

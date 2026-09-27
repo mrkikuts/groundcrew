@@ -9,7 +9,9 @@ import { ErrorState, LoadingState } from '@/components/ScreenState';
 import { useAuth } from '@/lib/auth-context';
 import { bilt } from '@/lib/bilt';
 import { setAppLanguage } from '@/lib/i18n';
+import { type ReminderOffset } from '@/lib/job-reminders';
 import { useWorkerData } from '@/lib/worker-data';
+import { useJobReminders } from '@/components/JobReminderProvider';
 
 const languages = [
   { code: 'ET', label: 'Eesti' },
@@ -17,8 +19,15 @@ const languages = [
   { code: 'LV', label: 'Latviešu' },
 ] as const;
 
+const reminderOptions: { minutes: ReminderOffset; translationKey: '15' | '30' | '60' }[] = [
+  { minutes: 15, translationKey: '15' },
+  { minutes: 30, translationKey: '30' },
+  { minutes: 60, translationKey: '60' },
+];
+
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const reminders = useJobReminders();
   const worker = useWorkerData();
   const { signOut } = useAuth();
   const queryClient = useQueryClient();
@@ -108,18 +117,59 @@ export default function SettingsScreen() {
               onSelectedChange={(value) => updateProfile.mutate({ geotag_photos: value })}
             />
           </View>
-          <View className="border-border flex-row items-center gap-3 border-t p-4 opacity-55">
+          <View
+            className={`border-border flex-row items-center gap-3 border-t p-4 ${reminders.isSupported ? '' : 'opacity-55'}`}
+          >
             <Bell size={19} className="text-accent" />
             <View className="min-w-0 flex-1">
               <Typography className="text-foreground text-sm font-semibold">
                 {t('settings.reminders')}
               </Typography>
               <Typography className="text-muted text-xs">
-                {t('settings.remindersDetail')}
+                {t(
+                  reminders.isSupported
+                    ? 'settings.remindersDetail'
+                    : 'settings.remindersMobileOnly',
+                )}
               </Typography>
             </View>
-            <Switch isSelected={false} isDisabled />
+            <Switch
+              isSelected={reminders.preferences.enabled}
+              isDisabled={!reminders.isLoaded || !reminders.isSupported}
+              onSelectedChange={(value) => void reminders.setEnabled(value)}
+            />
           </View>
+          {reminders.isSupported && reminders.preferences.enabled ? (
+            <View className="border-border gap-3 border-t p-4">
+              <Typography className="text-foreground text-sm font-semibold">
+                {t('settings.reminderTiming')}
+              </Typography>
+              <View className="flex-row gap-2">
+                {reminderOptions.map((option) => (
+                  <Button
+                    key={option.minutes}
+                    className="flex-1 px-2"
+                    size="sm"
+                    variant={
+                      reminders.preferences.minutesBefore === option.minutes
+                        ? 'primary'
+                        : 'secondary'
+                    }
+                    onPress={() => void reminders.setMinutesBefore(option.minutes)}
+                  >
+                    <Button.Label>
+                      {t(`settings.reminderOptions.${option.translationKey}`)}
+                    </Button.Label>
+                  </Button>
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {reminders.error ? (
+            <Typography className="text-danger border-border border-t p-4 text-sm">
+              {t(`settings.${reminders.error}`)}
+            </Typography>
+          ) : null}
         </View>
 
         {updateProfile.isError ? (

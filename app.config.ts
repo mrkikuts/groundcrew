@@ -34,6 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: process.env.BILT_ANDROID_PACKAGE ?? 'me.bilt.groundcrew',
+      permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
     },
     web: {
       bundler: 'metro',
