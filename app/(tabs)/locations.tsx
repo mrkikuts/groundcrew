@@ -1,14 +1,26 @@
-import { MapPin, Users } from 'lucide-react-native';
-import { Typography, useThemeColor } from 'heroui-native';
-import { ScrollView, View } from 'react-native';
+import { MapPin, Navigation, Users } from 'lucide-react-native';
+import { Button, Typography, useThemeColor } from 'heroui-native';
+import { Alert, Linking, ScrollView, View } from 'react-native';
 
 import { AppHeader } from '@/components/AppHeader';
 import MapView from '@/components/MapView';
 import { ErrorState, LoadingState } from '@/components/ScreenState';
 import { useWorkerData } from '@/lib/worker-data';
 
+const openInGoogleMaps = async (latitude: number, longitude: number) => {
+  const destination = encodeURIComponent(`${latitude},${longitude}`);
+  const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`;
+
+  try {
+    await Linking.openURL(url);
+  } catch {
+    Alert.alert('Could not open Google Maps', 'Please try again from your maps app.');
+  }
+};
+
 export default function LocationsScreen() {
   const worker = useWorkerData();
+  const accentForeground = useThemeColor('accent-foreground');
   const muted = useThemeColor('muted');
 
   if (worker.isPending) return <LoadingState label="Loading assigned locations…" />;
@@ -89,6 +101,16 @@ export default function LocationsScreen() {
                 zoomEnabled
                 scrollEnabled
               />
+
+              <View className="p-4">
+                <Button
+                  className="h-12"
+                  onPress={() => void openInGoogleMaps(site.latitude, site.longitude)}
+                >
+                  <Navigation color={accentForeground} size={18} />
+                  <Button.Label>Open in Google Maps</Button.Label>
+                </Button>
+              </View>
 
               <View className="border-border flex-row items-center gap-2 border-t p-4">
                 <Users color={muted} size={16} />
