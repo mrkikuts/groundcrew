@@ -45,6 +45,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-font',
       'expo-splash-screen',
       [
+        'expo-localization',
+        { supportedLocales: { ios: ['en', 'et', 'lv'], android: ['en', 'et', 'lv'] } },
+      ],
+      [
         'expo-image-picker',
         { cameraPermission: 'Allow Goldman Stocks to photograph completed work and new plants.' },
       ],

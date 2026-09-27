@@ -3,11 +3,13 @@ import { Button, Input, Label, TextField, Typography, useThemeColor } from 'hero
 import { Leaf, Mail } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { LoadingState } from '@/components/ScreenState';
 import { useAuth } from '@/lib/auth-context';
 
 export default function SignInScreen() {
+  const { t } = useTranslation();
   const { isLoading, user, sendCode, verifyCode } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -16,21 +18,20 @@ export default function SignInScreen() {
   const [error, setError] = useState<string | null>(null);
   const accentForeground = useThemeColor('accent-foreground');
 
-  if (isLoading) return <LoadingState label="Opening Goldman Stocks…" />;
+  if (isLoading) return <LoadingState label={t('auth.opening')} />;
   if (user) return <Redirect href="/(tabs)" />;
 
   async function submit() {
     setError(null);
     setSubmitting(true);
     try {
-      if (codeSent) {
-        await verifyCode(email.trim(), code.trim());
-      } else {
+      if (codeSent) await verifyCode(email.trim(), code.trim());
+      else {
         await sendCode(email.trim());
         setCodeSent(true);
       }
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Sign-in failed. Try again.');
+    } catch {
+      setError(t('auth.failed'));
     } finally {
       setSubmitting(false);
     }
@@ -50,29 +51,25 @@ export default function SignInScreen() {
             <Leaf color={accentForeground} size={32} strokeWidth={2.4} />
           </View>
           <Typography className="text-foreground text-3xl font-bold tracking-tight">
-            Goldman Stocks
+            {t('common.brand')}
           </Typography>
-          <Typography className="text-muted mt-2 text-base">
-            Sign in to see your assigned work.
-          </Typography>
-
+          <Typography className="text-muted mt-2 text-base">{t('auth.intro')}</Typography>
           <View className="mt-8 gap-5">
             <TextField isRequired>
-              <Label>Email</Label>
+              <Label>{t('auth.email')}</Label>
               <Input
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
-                placeholder="you@company.com"
+                placeholder={t('auth.emailPlaceholder')}
                 editable={!codeSent}
               />
             </TextField>
-
             {codeSent ? (
               <TextField isRequired>
-                <Label>6-digit code</Label>
+                <Label>{t('auth.code')}</Label>
                 <Input
                   value={code}
                   onChangeText={setCode}
@@ -83,9 +80,7 @@ export default function SignInScreen() {
                 />
               </TextField>
             ) : null}
-
             {error ? <Typography className="text-danger text-sm">{error}</Typography> : null}
-
             <Button
               size="lg"
               onPress={submit}
@@ -93,10 +88,13 @@ export default function SignInScreen() {
             >
               <Mail color={accentForeground} size={18} />
               <Button.Label>
-                {submitting ? 'Please wait…' : codeSent ? 'Verify & continue' : 'Email me a code'}
+                {submitting
+                  ? t('auth.pleaseWait')
+                  : codeSent
+                    ? t('auth.verify')
+                    : t('auth.sendCode')}
               </Button.Label>
             </Button>
-
             {codeSent ? (
               <Button
                 variant="ghost"
@@ -106,7 +104,7 @@ export default function SignInScreen() {
                   setError(null);
                 }}
               >
-                <Button.Label>Use a different email</Button.Label>
+                <Button.Label>{t('auth.differentEmail')}</Button.Label>
               </Button>
             ) : null}
           </View>

@@ -6,6 +6,7 @@ import * as Location from 'expo-location';
 import { bilt } from '@/lib/bilt';
 import { useAuth } from '@/lib/auth-context';
 import { addDays, isoDate } from '@/lib/dates';
+import i18n from '@/lib/i18n';
 
 type Tables = Database['public']['Tables'];
 type PlantSeed = [
@@ -309,7 +310,7 @@ async function currentPosition(enabled: boolean) {
 
 async function pickCameraPhoto() {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
-  if (!permission.granted) throw new Error('Camera access is needed to save proof of work.');
+  if (!permission.granted) throw new Error(i18n.t('errors.cameraPermission'));
   const result = await ImagePicker.launchCameraAsync({
     mediaTypes: ['images'],
     quality: 0.82,
@@ -338,7 +339,7 @@ export function useCompleteJob() {
 
   return useMutation({
     mutationFn: async (job: Job) => {
-      if (!user) throw new Error('Sign in to finish this job.');
+      if (!user) throw new Error(i18n.t('errors.signInToFinish'));
       const asset = await pickCameraPhoto();
       if (!asset) return false;
       const position = await currentPosition(data.data?.profile.geotag_photos ?? true);

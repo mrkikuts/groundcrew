@@ -4,10 +4,12 @@ import { Button, Input, Label, TextField, Typography, useThemeColor } from 'hero
 import { Camera, Check, Crosshair, MapPin } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ErrorState, LoadingState } from '@/components/ScreenState';
 import { useAuth } from '@/lib/auth-context';
 import { bilt } from '@/lib/bilt';
+import { translateData } from '@/lib/i18n';
 import {
   currentPosition,
   pickCameraPhoto,
@@ -17,8 +19,16 @@ import {
 } from '@/lib/worker-data';
 
 const kinds = ['Tree', 'Hedge', 'Lawn', 'Flower bed', 'Shrub'] as const;
+const kindKeys = {
+  Tree: 'tree',
+  Hedge: 'hedge',
+  Lawn: 'lawn',
+  'Flower bed': 'flowerBed',
+  Shrub: 'shrub',
+} as const;
 
 export default function NewPlantScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const worker = useWorkerData();
   const refresh = useRefreshWorkerData();
@@ -31,17 +41,15 @@ export default function NewPlantScreen() {
   const [photo, setPhoto] = useState<{ uri: string; mimeType?: string | null } | null>(null);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-
   const selectedSite = worker.data?.sites.find(
     (site) => site.id === (siteId || worker.data?.sites[0]?.id),
   );
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!user || !selectedSite) throw new Error('Choose an assigned site.');
-      if (!photo) throw new Error('Take a photo of the plant first.');
-      if (!name.trim()) throw new Error('Give the plant a name.');
-
+      if (!user || !selectedSite) throw new Error(t('register.errors.chooseSite'));
+      if (!photo) throw new Error(t('register.errors.takePhoto'));
+      if (!name.trim()) throw new Error(t('register.errors.giveName'));
       const position =
         coords ?? (await currentPosition(worker.data?.profile.geotag_photos ?? true));
       const path = await uploadPhoto(user.id, 'plants', photo.uri, photo.mimeType);
@@ -74,7 +82,7 @@ export default function NewPlantScreen() {
       return plant.id;
     },
     onSuccess: (id) => router.replace({ pathname: '/plant/[id]', params: { id } }),
-    onError: (error) => setMessage(error.message),
+    onError: () => setMessage(t('settings.updateError')),
   });
 
   async function takePhoto() {
@@ -82,21 +90,20 @@ export default function NewPlantScreen() {
     try {
       const asset = await pickCameraPhoto();
       if (asset) setPhoto({ uri: asset.uri, mimeType: asset.mimeType });
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'The camera could not open.');
+    } catch {
+      setMessage(t('register.errors.camera'));
     }
   }
-
   async function useMySpot() {
     const position = await currentPosition(true);
     if (!position) {
-      setMessage('Location was not shared. The site centre will be used.');
+      setMessage(t('register.errors.location'));
       return;
     }
     setCoords(position);
   }
 
-  if (worker.isPending) return <LoadingState label="Preparing plant registration…" />;
+  if (worker.isPending) return <LoadingState label={t('register.loading')} />;
   if (worker.isError)
     return <ErrorState message={worker.error.message} onRetry={() => void worker.refetch()} />;
 
@@ -111,10 +118,11 @@ export default function NewPlantScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View>
-          <Typography className="text-foreground text-2xl font-bold">Register new plant</Typography>
-          <Typography className="text-muted mt-1 text-sm">Photo it where it stands.</Typography>
+          <Typography className="text-foreground text-2xl font-bold">
+            {t('register.heading')}
+          </Typography>
+          <Typography className="text-muted mt-1 text-sm">{t('register.intro')}</Typography>
         </View>
-
         {photo ? (
           <View className="border-border bg-surface overflow-hidden rounded-2xl border">
             <Image
@@ -124,26 +132,31 @@ export default function NewPlantScreen() {
             />
             <View className="flex-row items-center p-3">
               <Check color="#227447" size={18} />
-              <Typography className="text-success ml-2 text-sm font-medium">Photo ready</Typography>
+              <Typography className="text-success ml-2 text-sm font-medium">
+                {t('register.photoReady')}
+              </Typography>
               <Button className="ml-auto" size="sm" variant="ghost" onPress={takePhoto}>
-                <Button.Label>Retake</Button.Label>
+                <Button.Label>{t('register.retake')}</Button.Label>
               </Button>
             </View>
           </View>
         ) : (
           <Button className="h-40 flex-col rounded-2xl" onPress={takePhoto}>
             <Camera color={accentForeground} size={30} />
-            <Button.Label>Take photo of the plant</Button.Label>
+            <Button.Label>{t('register.takePhoto')}</Button.Label>
           </Button>
         )}
-
         <View className="gap-4">
           <TextField isRequired>
-            <Label>Name</Label>
-            <Input value={name} onChangeText={setName} placeholder="Lilac by the gate" />
+            <Label>{t('register.name')}</Label>
+            <Input
+              value={name}
+              onChangeText={setName}
+              placeholder={t('register.namePlaceholder')}
+            />
           </TextField>
           <TextField>
-            <Label>Species</Label>
+            <Label>{t('register.species')}</Label>
             <Input
               value={species}
               onChangeText={setSpecies}
@@ -152,9 +165,10 @@ export default function NewPlantScreen() {
             />
           </TextField>
         </View>
-
         <View className="gap-2">
-          <Typography className="text-foreground text-sm font-semibold">Type</Typography>
+          <Typography className="text-foreground text-sm font-semibold">
+            {t('register.type')}
+          </Typography>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -169,15 +183,16 @@ export default function NewPlantScreen() {
                 <Typography
                   className={`text-sm font-medium ${kind === item ? 'text-accent' : 'text-foreground'}`}
                 >
-                  {item}
+                  {t(`register.kinds.${kindKeys[item]}`)}
                 </Typography>
               </Pressable>
             ))}
           </ScrollView>
         </View>
-
         <View className="gap-2">
-          <Typography className="text-foreground text-sm font-semibold">Site</Typography>
+          <Typography className="text-foreground text-sm font-semibold">
+            {t('register.site')}
+          </Typography>
           {worker.data.sites.map((site) => (
             <Pressable
               key={site.id}
@@ -194,10 +209,11 @@ export default function NewPlantScreen() {
             </Pressable>
           ))}
         </View>
-
         {selectedSite ? (
           <View className="gap-2">
-            <Typography className="text-foreground text-sm font-semibold">Area</Typography>
+            <Typography className="text-foreground text-sm font-semibold">
+              {t('register.area')}
+            </Typography>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -209,35 +225,34 @@ export default function NewPlantScreen() {
                   onPress={() => setZone(item)}
                   className={`rounded-full border px-4 py-2 ${zone === item ? 'border-accent bg-accent-soft' : 'border-border bg-surface'}`}
                 >
-                  <Typography className="text-foreground text-sm">{item}</Typography>
+                  <Typography className="text-foreground text-sm">
+                    {translateData(item, t)}
+                  </Typography>
                 </Pressable>
               ))}
             </ScrollView>
           </View>
         ) : null}
-
         <View className="border-border bg-surface flex-row items-center gap-3 rounded-2xl border p-4">
           <MapPin size={20} className="text-accent" />
           <Typography className="text-foreground min-w-0 flex-1 text-sm">
             {coords
               ? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
-              : 'Use the site centre or pin this spot'}
+              : t('register.useSiteCentre')}
           </Typography>
           <Button size="sm" variant="secondary" onPress={useMySpot}>
             <Crosshair size={16} />
-            <Button.Label>My spot</Button.Label>
+            <Button.Label>{t('register.mySpot')}</Button.Label>
           </Button>
         </View>
-
         {message ? <Typography className="text-danger text-sm">{message}</Typography> : null}
-
         <View className="flex-row gap-2">
           <Button className="flex-1" variant="secondary" onPress={() => router.back()}>
-            <Button.Label>Cancel</Button.Label>
+            <Button.Label>{t('common.cancel')}</Button.Label>
           </Button>
           <Button className="flex-[2]" onPress={() => save.mutate()} isDisabled={save.isPending}>
             <Check color={accentForeground} size={18} />
-            <Button.Label>{save.isPending ? 'Saving…' : 'Save plant'}</Button.Label>
+            <Button.Label>{save.isPending ? t('common.saving') : t('register.save')}</Button.Label>
           </Button>
         </View>
       </ScrollView>

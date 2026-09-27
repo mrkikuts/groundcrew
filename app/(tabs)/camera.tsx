@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Button, Typography, useThemeColor } from 'heroui-native';
 import { Camera, CheckCircle2, Leaf, MapPin } from 'lucide-react-native';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { AppHeader } from '@/components/AppHeader';
 import { ErrorState, LoadingState } from '@/components/ScreenState';
@@ -9,13 +10,12 @@ import { JobCard } from '@/components/JobCard';
 import { useWorkerData } from '@/lib/worker-data';
 
 export default function CameraScreen() {
+  const { t } = useTranslation();
   const worker = useWorkerData();
   const accentForeground = useThemeColor('accent-foreground');
-
-  if (worker.isPending) return <LoadingState label="Preparing camera actions…" />;
+  if (worker.isPending) return <LoadingState label={t('camera.loading')} />;
   if (worker.isError)
     return <ErrorState message={worker.error.message} onRetry={() => void worker.refetch()} />;
-
   const nextJob = worker.data.jobs.find((job) => job.status === 'planned');
 
   return (
@@ -23,18 +23,19 @@ export default function CameraScreen() {
       <AppHeader />
       <View className="pb-safe-offset-28 flex-1 gap-6 px-5 pt-6">
         <View>
-          <Typography className="text-accent mb-1 text-xs font-bold">Photo capture</Typography>
+          <Typography className="text-accent mb-1 text-xs font-bold">
+            {t('camera.eyebrow')}
+          </Typography>
           <Typography className="text-foreground text-3xl font-bold tracking-tight">
-            What are you photographing?
+            {t('camera.heading')}
           </Typography>
         </View>
-
         {nextJob ? (
           <View className="gap-3">
             <View className="flex-row items-center gap-2">
               <CheckCircle2 size={18} className="text-accent" />
               <Typography className="text-foreground text-sm font-semibold">
-                Next unfinished job
+                {t('camera.nextJob')}
               </Typography>
             </View>
             <JobCard
@@ -46,11 +47,10 @@ export default function CameraScreen() {
           <View className="bg-success-soft items-center rounded-2xl p-6">
             <CheckCircle2 color="#227447" size={30} />
             <Typography className="text-success mt-3 font-semibold">
-              All assigned jobs are done
+              {t('camera.allDone')}
             </Typography>
           </View>
         )}
-
         <Button
           className="h-auto items-start rounded-2xl p-4"
           variant="secondary"
@@ -60,18 +60,17 @@ export default function CameraScreen() {
             <Leaf color={accentForeground} size={22} />
           </View>
           <View className="min-w-0 flex-1 items-start">
-            <Button.Label>Register new plant</Button.Label>
+            <Button.Label>{t('camera.registerPlant')}</Button.Label>
             <Typography className="text-muted mt-1 text-xs">
-              Photo, species and the spot where it stands
+              {t('camera.registerPlantDetail')}
             </Typography>
           </View>
           <MapPin size={18} className="text-muted" />
         </Button>
-
         <View className="mt-auto items-center gap-2 pb-4">
           <Camera size={22} className="text-muted" />
           <Typography className="text-muted text-center text-xs">
-            Photos are stored privately with the work record.
+            {t('camera.privatePhotos')}
           </Typography>
         </View>
       </View>

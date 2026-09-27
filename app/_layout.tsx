@@ -12,6 +12,7 @@ import {
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as DevClient from 'expo-dev-client';
 import { HeroUINativeProvider } from 'heroui-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -27,6 +28,7 @@ import { initPostHog } from '@/lib/posthog';
 import { registerServiceWorker } from '@/lib/registerServiceWorker';
 import { reportErrorToParent } from '@/lib/reportPreviewError';
 import { InstallPrompt } from '@/components/InstallPrompt';
+import { LanguageSync } from '@/components/LanguageSync';
 import { AuthProvider } from '@/lib/auth-context';
 
 /**
@@ -57,6 +59,7 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
+  const { t } = useTranslation();
   const [loaded, error] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -151,14 +154,15 @@ export default function RootLayout() {
       <HeroUINativeProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
+            <LanguageSync />
             <Stack screenOptions={{ contentStyle: { backgroundColor: '#F6F7F2' } }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="sign-in" options={{ headerShown: false }} />
               <Stack.Screen
                 name="plant/new"
-                options={{ title: 'Register plant', presentation: 'modal' }}
+                options={{ title: t('navigation.registerPlant'), presentation: 'modal' }}
               />
-              <Stack.Screen name="plant/[id]" options={{ title: 'Plant details' }} />
+              <Stack.Screen name="plant/[id]" options={{ title: t('navigation.plantDetails') }} />
             </Stack>
             <InstallPrompt />
           </AuthProvider>

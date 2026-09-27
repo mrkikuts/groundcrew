@@ -2,22 +2,28 @@ import { useLocalSearchParams } from 'expo-router';
 import { Typography } from 'heroui-native';
 import { CalendarDays, Leaf, MapPin } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ErrorState, LoadingState } from '@/components/ScreenState';
 import { formatShortDate } from '@/lib/dates';
+import { translateData } from '@/lib/i18n';
 import { useWorkerData } from '@/lib/worker-data';
 
 export default function PlantDetailScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const worker = useWorkerData();
-
-  if (worker.isPending) return <LoadingState label="Loading plant details…" />;
+  if (worker.isPending) return <LoadingState label={t('plants.detailLoading')} />;
   if (worker.isError)
     return <ErrorState message={worker.error.message} onRetry={() => void worker.refetch()} />;
-
   const plant = worker.data.plants.find((item) => item.id === id);
-  if (!plant) return <ErrorState message="This plant is not assigned to you." />;
+  if (!plant) return <ErrorState message={t('plants.notAssigned')} />;
   const site = worker.data.sites.find((item) => item.id === plant.site_id);
+  const rhythm = [
+    { action: t('plants.water'), timing: t('plants.thisWeek') },
+    { action: t('plants.inspect'), timing: t('plants.inTwoWeeks') },
+    { action: t('plants.prune'), timing: t('plants.seasonal') },
+  ];
 
   return (
     <ScrollView
@@ -30,58 +36,61 @@ export default function PlantDetailScreen() {
           <Leaf size={38} className="text-accent-foreground" />
         </View>
       </View>
-
       <View>
         <View
           className={`mb-3 self-start rounded-full px-3 py-1 ${plant.status === 'critical' ? 'bg-danger-soft' : plant.status === 'attention' ? 'bg-warning-soft' : 'bg-success-soft'}`}
         >
           <Typography
-            className={`text-xs font-bold capitalize ${plant.status === 'critical' ? 'text-danger' : plant.status === 'attention' ? 'text-warning' : 'text-success'}`}
+            className={`text-xs font-bold ${plant.status === 'critical' ? 'text-danger' : plant.status === 'attention' ? 'text-warning' : 'text-success'}`}
           >
-            {plant.status}
+            {t(`plants.status.${plant.status}`)}
           </Typography>
         </View>
-        <Typography className="text-foreground text-3xl font-bold">{plant.common_name}</Typography>
+        <Typography className="text-foreground text-3xl font-bold">
+          {translateData(plant.common_name, t)}
+        </Typography>
         {plant.species ? (
           <Typography className="text-muted mt-1 text-sm italic">{plant.species}</Typography>
         ) : null}
       </View>
-
       <View className="border-border bg-surface gap-4 rounded-2xl border p-4">
         <View className="flex-row items-start gap-3">
           <MapPin size={19} className="text-accent mt-0.5" />
           <View>
             <Typography className="text-foreground text-sm font-semibold">{site?.name}</Typography>
-            <Typography className="text-muted text-xs">{plant.zone || site?.subtitle}</Typography>
+            <Typography className="text-muted text-xs">
+              {translateData(plant.zone || site?.subtitle, t)}
+            </Typography>
           </View>
         </View>
         <View className="flex-row items-start gap-3">
           <CalendarDays size={19} className="text-accent mt-0.5" />
           <View>
             <Typography className="text-foreground text-sm font-semibold">
-              {plant.next_task || 'Care plan pending'}
+              {plant.next_task ? translateData(plant.next_task, t) : t('plants.carePending')}
             </Typography>
             <Typography className="text-muted text-xs">
               {plant.next_care_date
-                ? `Next care ${formatShortDate(plant.next_care_date)}`
-                : 'No date scheduled'}
+                ? t('plants.nextCare', { date: formatShortDate(plant.next_care_date) })
+                : t('plants.noDate')}
             </Typography>
           </View>
         </View>
       </View>
-
       <View>
-        <Typography className="text-foreground text-lg font-bold">Care rhythm</Typography>
+        <Typography className="text-foreground text-lg font-bold">
+          {t('plants.careRhythm')}
+        </Typography>
         <View className="mt-3 flex-row gap-2">
-          {['Water', 'Inspect', 'Prune'].map((label, index) => (
+          {rhythm.map((item, index) => (
             <View
-              key={label}
+              key={item.action}
               className={`flex-1 rounded-xl border p-3 ${index === 0 ? 'border-accent bg-accent-soft' : 'border-border bg-surface'}`}
             >
-              <Typography className="text-foreground text-xs font-semibold">{label}</Typography>
-              <Typography className="text-muted mt-1 text-[11px]">
-                {index === 0 ? 'This week' : index === 1 ? 'In 2 weeks' : 'Seasonal'}
+              <Typography className="text-foreground text-xs font-semibold">
+                {item.action}
               </Typography>
+              <Typography className="text-muted mt-1 text-[11px]">{item.timing}</Typography>
             </View>
           ))}
         </View>

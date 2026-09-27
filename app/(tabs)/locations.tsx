@@ -1,33 +1,35 @@
 import { MapPin, Navigation, Users } from 'lucide-react-native';
 import { Button, Typography, useThemeColor } from 'heroui-native';
 import { Alert, Linking, ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { AppHeader } from '@/components/AppHeader';
 import MapView from '@/components/MapView';
 import { ErrorState, LoadingState } from '@/components/ScreenState';
+import { translateData } from '@/lib/i18n';
 import { useWorkerData } from '@/lib/worker-data';
 
-const openInGoogleMaps = async (latitude: number, longitude: number) => {
-  const destination = encodeURIComponent(`${latitude},${longitude}`);
-  const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`;
-
-  try {
-    await Linking.openURL(url);
-  } catch {
-    Alert.alert('Could not open Google Maps', 'Please try again from your maps app.');
-  }
-};
-
 export default function LocationsScreen() {
+  const { t } = useTranslation();
   const worker = useWorkerData();
   const accentForeground = useThemeColor('accent-foreground');
   const muted = useThemeColor('muted');
 
-  if (worker.isPending) return <LoadingState label="Loading assigned locations…" />;
+  async function openInGoogleMaps(latitude: number, longitude: number) {
+    const destination = encodeURIComponent(`${latitude},${longitude}`);
+    try {
+      await Linking.openURL(
+        `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`,
+      );
+    } catch {
+      Alert.alert(t('locations.mapsErrorTitle'), t('locations.mapsErrorMessage'));
+    }
+  }
+
+  if (worker.isPending) return <LoadingState label={t('locations.loading')} />;
   if (worker.isError)
     return <ErrorState message={worker.error.message} onRetry={() => void worker.refetch()} />;
-
-  const firstName = worker.data.profile.full_name.split(' ')[0] || 'you';
+  const firstName = worker.data.profile.full_name.split(' ')[0] || t('locations.fallbackName');
 
   return (
     <View className="bg-background flex-1">
@@ -37,15 +39,16 @@ export default function LocationsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View>
-          <Typography className="text-accent mb-1 text-xs font-bold">Assigned sites</Typography>
+          <Typography className="text-accent mb-1 text-xs font-bold">
+            {t('locations.eyebrow')}
+          </Typography>
           <Typography className="text-foreground text-3xl font-bold tracking-tight">
-            Locations
+            {t('locations.heading')}
           </Typography>
           <Typography className="text-muted mt-1 text-sm">
-            {worker.data.sites.length} sites for {firstName}
+            {t('locations.sitesFor', { count: worker.data.sites.length, name: firstName })}
           </Typography>
         </View>
-
         {worker.data.sites.map((site) => {
           const plants = worker.data.plants.filter((plant) => plant.site_id === site.id);
           return (
@@ -59,7 +62,9 @@ export default function LocationsScreen() {
                     <Typography className="text-foreground text-lg font-bold">
                       {site.name}
                     </Typography>
-                    <Typography className="text-muted text-sm">{site.subtitle}</Typography>
+                    <Typography className="text-muted text-sm">
+                      {translateData(site.subtitle, t)}
+                    </Typography>
                     <View className="mt-2 flex-row items-center gap-1">
                       <MapPin color={muted} size={14} />
                       <Typography className="text-muted shrink text-xs">
@@ -69,12 +74,11 @@ export default function LocationsScreen() {
                   </View>
                   <View className="bg-accent-soft rounded-lg px-2.5 py-1.5">
                     <Typography className="text-accent text-xs font-semibold">
-                      {plants.length} plants
+                      {t('locations.plants', { count: plants.length })}
                     </Typography>
                   </View>
                 </View>
               </View>
-
               <MapView
                 style={{ height: 220, width: '100%' }}
                 initialRegion={{
@@ -89,8 +93,8 @@ export default function LocationsScreen() {
                     latitude: plant.latitude ?? site.latitude,
                     longitude: plant.longitude ?? site.longitude,
                   },
-                  title: plant.common_name,
-                  description: plant.zone,
+                  title: translateData(plant.common_name, t),
+                  description: translateData(plant.zone, t),
                   color:
                     plant.status === 'critical'
                       ? 'red'
@@ -101,24 +105,22 @@ export default function LocationsScreen() {
                 zoomEnabled
                 scrollEnabled
               />
-
               <View className="p-4">
                 <Button
                   className="h-12"
                   onPress={() => void openInGoogleMaps(site.latitude, site.longitude)}
                 >
                   <Navigation color={accentForeground} size={18} />
-                  <Button.Label>Open in Google Maps</Button.Label>
+                  <Button.Label>{t('locations.openMaps')}</Button.Label>
                 </Button>
               </View>
-
               <View className="border-border flex-row items-center gap-2 border-t p-4">
                 <Users color={muted} size={16} />
                 <Typography className="text-muted text-xs">
                   {site.crew_names.join(' · ')}
                 </Typography>
                 <Typography className="text-foreground ml-auto text-xs font-semibold">
-                  {site.lead_name} leads
+                  {t('locations.leads', { name: site.lead_name })}
                 </Typography>
               </View>
             </View>

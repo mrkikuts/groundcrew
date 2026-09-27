@@ -14,6 +14,8 @@ import RNMapView, {
   type UserLocationChangeEvent,
 } from 'react-native-maps';
 
+import { useTranslation } from 'react-i18next';
+
 import {
   DEFAULT_REGION,
   MAP_OVERLAY_DEFAULTS,
@@ -196,6 +198,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
   },
   ref,
 ) {
+  const { t } = useTranslation();
   const nativeMapRef = useRef<RNMapView>(null);
 
   useImperativeHandle(
@@ -239,11 +242,10 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
             textAlign: 'center',
           }}
         >
-          Map unavailable in this runtime
+          {t('map.unavailable')}
         </Text>
         <Text style={{ color: '#64748b', fontSize: 13, lineHeight: 18, textAlign: 'center' }}>
-          This screen needs the native react-native-maps view. Use a development build or a runtime
-          that includes it.
+          {t('map.unavailableDetail')}
         </Text>
       </View>
     );

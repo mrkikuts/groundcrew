@@ -2,14 +2,16 @@ import { CloudSun } from 'lucide-react-native';
 import { Typography, useThemeColor } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { AppHeader } from '@/components/AppHeader';
 import { JobCard } from '@/components/JobCard';
 import { ErrorState, LoadingState } from '@/components/ScreenState';
-import { addDays, isoDate, startOfWeek, weekdayShort } from '@/lib/dates';
+import { addDays, formatWorkdayDate, isoDate, startOfWeek, weekdayShort } from '@/lib/dates';
 import { useWorkerData } from '@/lib/worker-data';
 
 export default function MyDayScreen() {
+  const { t, i18n } = useTranslation();
   const worker = useWorkerData();
   const accentForeground = useThemeColor('accent-foreground');
   const week = useMemo(
@@ -25,7 +27,7 @@ export default function MyDayScreen() {
 
   const jobs = worker.data.jobs.filter((job) => job.job_date === selectedDate);
   const completed = jobs.filter((job) => job.status === 'done').length;
-  const firstName = worker.data.profile.full_name.split(' ')[0] || 'there';
+  const firstName = worker.data.profile.full_name.split(' ')[0] || t('home.fallbackName');
 
   return (
     <View className="bg-background flex-1">
@@ -35,17 +37,15 @@ export default function MyDayScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View>
-          <Typography className="text-accent mb-1 text-xs font-bold">Your workday</Typography>
+          <Typography className="text-accent mb-1 text-xs font-bold">
+            {t('home.eyebrow')}
+          </Typography>
           <Typography className="text-foreground text-3xl font-bold tracking-tight">
-            Tere, {firstName}
+            {t('home.greeting', { name: firstName })}
           </Typography>
           <Typography className="text-muted mt-1 text-sm font-medium">
-            {new Intl.DateTimeFormat('en', {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'short',
-            }).format(new Date(`${selectedDate}T12:00:00`))}{' '}
-            · {completed}/{jobs.length} jobs done
+            {formatWorkdayDate(selectedDate)} ·{' '}
+            {t('home.jobsDone', { completed, total: jobs.length })}
           </Typography>
         </View>
 
@@ -66,7 +66,7 @@ export default function MyDayScreen() {
                 <Typography
                   className={`text-xs font-semibold ${active ? 'text-accent-foreground' : 'text-foreground'}`}
                 >
-                  {weekdayShort(date)}
+                  {weekdayShort(date, i18n.language)}
                 </Typography>
                 <Typography
                   className={`mt-1 text-xs ${active ? 'text-accent-foreground/75' : 'text-muted'}`}
@@ -82,9 +82,9 @@ export default function MyDayScreen() {
           <CloudSun color={accentForeground} size={22} />
           <View>
             <Typography className="text-foreground text-sm font-semibold">
-              13°C · Mild and dry
+              {t('home.weather')}
             </Typography>
-            <Typography className="text-muted text-xs">1 job moved earlier — warm spell</Typography>
+            <Typography className="text-muted text-xs">{t('home.weatherNote')}</Typography>
           </View>
         </View>
 
@@ -99,9 +99,9 @@ export default function MyDayScreen() {
           {jobs.length === 0 ? (
             <View className="border-border bg-surface items-center rounded-2xl border px-5 py-10">
               <Typography className="text-foreground text-base font-semibold">
-                No jobs scheduled
+                {t('home.noJobs')}
               </Typography>
-              <Typography className="text-muted mt-1 text-sm">This day is clear.</Typography>
+              <Typography className="text-muted mt-1 text-sm">{t('home.clearDay')}</Typography>
             </View>
           ) : null}
         </View>

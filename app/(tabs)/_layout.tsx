@@ -3,11 +3,13 @@ import { CalendarDays, Camera, Leaf, MapPin, Settings } from 'lucide-react-nativ
 import { StatusBar } from 'expo-status-bar';
 import { useThemeColor } from 'heroui-native';
 import { Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { LoadingState } from '@/components/ScreenState';
 import { useAuth } from '@/lib/auth-context';
 
 export default function TabLayout() {
+  const { t } = useTranslation();
   const { isLoading, user } = useAuth();
   const [background, foreground, border, accent, muted, accentForeground] = useThemeColor([
     'background',
@@ -48,14 +50,14 @@ export default function TabLayout() {
         <Tabs.Screen
           name="locations"
           options={{
-            title: 'Locations',
+            title: t('navigation.locations'),
             tabBarIcon: ({ color, size }) => <MapPin color={color} size={size ?? 22} />,
           }}
         />
         <Tabs.Screen
           name="index"
           options={{
-            title: 'My day',
+            title: t('navigation.myDay'),
             tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size ?? 22} />,
           }}
         />
@@ -76,14 +78,14 @@ export default function TabLayout() {
         <Tabs.Screen
           name="plants"
           options={{
-            title: 'Plants',
+            title: t('navigation.plants'),
             tabBarIcon: ({ color, size }) => <Leaf color={color} size={size ?? 22} />,
           }}
         />
         <Tabs.Screen
           name="settings"
           options={{
-            title: 'Settings',
+            title: t('navigation.settings'),
             tabBarIcon: ({ color, size }) => <Settings color={color} size={size ?? 22} />,
           }}
         />

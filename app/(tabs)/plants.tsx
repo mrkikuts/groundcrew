@@ -3,10 +3,12 @@ import { Button, Input, Typography } from 'heroui-native';
 import { ChevronRight, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { AppHeader } from '@/components/AppHeader';
 import { ErrorState, LoadingState } from '@/components/ScreenState';
 import { formatShortDate } from '@/lib/dates';
+import { translateData } from '@/lib/i18n';
 import { useWorkerData } from '@/lib/worker-data';
 
 const statusClass = {
@@ -16,6 +18,7 @@ const statusClass = {
 } as const;
 
 export default function PlantsScreen() {
+  const { t } = useTranslation();
   const worker = useWorkerData();
   const [query, setQuery] = useState('');
   const results = useMemo(() => {
@@ -24,13 +27,17 @@ export default function PlantsScreen() {
     return worker.data.plants.filter(
       (plant) =>
         !value ||
-        [plant.common_name, plant.species, plant.zone].some((field) =>
-          field.toLowerCase().includes(value),
-        ),
+        [
+          plant.common_name,
+          plant.species,
+          plant.zone,
+          translateData(plant.common_name, t),
+          translateData(plant.zone, t),
+        ].some((field) => field.toLowerCase().includes(value)),
     );
-  }, [query, worker.data]);
+  }, [query, t, worker.data]);
 
-  if (worker.isPending) return <LoadingState label="Loading the plant register…" />;
+  if (worker.isPending) return <LoadingState label={t('plants.loading')} />;
   if (worker.isError)
     return <ErrorState message={worker.error.message} onRetry={() => void worker.refetch()} />;
 
@@ -44,30 +51,33 @@ export default function PlantsScreen() {
       >
         <View className="flex-row items-end gap-4">
           <View className="min-w-0 flex-1">
-            <Typography className="text-accent mb-1 text-xs font-bold">Care register</Typography>
+            <Typography className="text-accent mb-1 text-xs font-bold">
+              {t('plants.eyebrow')}
+            </Typography>
             <Typography className="text-foreground text-3xl font-bold tracking-tight">
-              Plants & areas
+              {t('plants.heading')}
             </Typography>
             <Typography className="text-muted mt-1 text-sm">
-              {results.length} of {worker.data.plants.length} assigned items
+              {t('plants.resultCount', {
+                results: results.length,
+                total: worker.data.plants.length,
+              })}
             </Typography>
           </View>
           <Button size="sm" onPress={() => router.push('/plant/new')}>
             <Plus size={17} />
-            <Button.Label>Add</Button.Label>
+            <Button.Label>{t('plants.add')}</Button.Label>
           </Button>
         </View>
-
         <View className="border-field-border bg-field flex-row items-center gap-2 rounded-xl border px-3">
           <Search size={17} className="text-muted" />
           <Input
             className="flex-1 border-0 bg-transparent px-0"
             value={query}
             onChangeText={setQuery}
-            placeholder="Search plant, site or area"
+            placeholder={t('plants.search')}
           />
         </View>
-
         {worker.data.sites.map((site) => {
           const plants = results.filter((plant) => plant.site_id === site.id);
           if (plants.length === 0) return null;
@@ -91,11 +101,11 @@ export default function PlantsScreen() {
                         className="text-foreground text-sm font-semibold"
                         numberOfLines={1}
                       >
-                        {plant.common_name}
+                        {translateData(plant.common_name, t)}
                       </Typography>
                       <Typography className="text-muted mt-0.5 text-xs" numberOfLines={1}>
-                        {plant.zone}
-                        {plant.next_task ? ` · ${plant.next_task}` : ''}
+                        {translateData(plant.zone, t)}
+                        {plant.next_task ? ` · ${translateData(plant.next_task, t)}` : ''}
                         {plant.next_care_date ? ` ${formatShortDate(plant.next_care_date)}` : ''}
                       </Typography>
                     </View>

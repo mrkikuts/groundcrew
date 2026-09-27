@@ -2,11 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Switch, Typography } from 'heroui-native';
 import { Bell, Languages, LogOut, MapPin, User } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { AppHeader } from '@/components/AppHeader';
 import { ErrorState, LoadingState } from '@/components/ScreenState';
 import { useAuth } from '@/lib/auth-context';
 import { bilt } from '@/lib/bilt';
+import { setAppLanguage } from '@/lib/i18n';
 import { useWorkerData } from '@/lib/worker-data';
 
 const languages = [
@@ -16,6 +18,7 @@ const languages = [
 ] as const;
 
 export default function SettingsScreen() {
+  const { t } = useTranslation();
   const worker = useWorkerData();
   const { signOut } = useAuth();
   const queryClient = useQueryClient();
@@ -27,10 +30,13 @@ export default function SettingsScreen() {
         .eq('user_id', worker.data!.profile.user_id);
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['worker-data'] }),
+    onSuccess: async (_data, updates) => {
+      if (updates.language) await setAppLanguage(updates.language);
+      await queryClient.invalidateQueries({ queryKey: ['worker-data'] });
+    },
   });
 
-  if (worker.isPending) return <LoadingState label="Loading preferences…" />;
+  if (worker.isPending) return <LoadingState label={t('settings.loading')} />;
   if (worker.isError)
     return <ErrorState message={worker.error.message} onRetry={() => void worker.refetch()} />;
 
@@ -42,9 +48,11 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View>
-          <Typography className="text-accent mb-1 text-xs font-bold">Worker preferences</Typography>
+          <Typography className="text-accent mb-1 text-xs font-bold">
+            {t('settings.eyebrow')}
+          </Typography>
           <Typography className="text-foreground text-3xl font-bold tracking-tight">
-            Settings
+            {t('settings.heading')}
           </Typography>
         </View>
 
@@ -58,7 +66,7 @@ export default function SettingsScreen() {
                 {worker.data.profile.full_name}
               </Typography>
               <Typography className="text-muted text-xs">
-                {worker.data.sites.length} assigned sites
+                {t('settings.assignedSites', { count: worker.data.sites.length })}
               </Typography>
             </View>
           </View>
@@ -67,7 +75,9 @@ export default function SettingsScreen() {
         <View className="border-border bg-surface gap-3 rounded-2xl border p-4">
           <View className="flex-row items-center gap-2">
             <Languages size={18} className="text-accent" />
-            <Typography className="text-foreground font-semibold">Language you speak</Typography>
+            <Typography className="text-foreground font-semibold">
+              {t('settings.language')}
+            </Typography>
           </View>
           <View className="flex-row gap-2">
             {languages.map((language) => (
@@ -89,11 +99,9 @@ export default function SettingsScreen() {
             <MapPin size={19} className="text-accent" />
             <View className="min-w-0 flex-1">
               <Typography className="text-foreground text-sm font-semibold">
-                Stamp photos with location
+                {t('settings.geotag')}
               </Typography>
-              <Typography className="text-muted text-xs">
-                Adds the capture position to proof records.
-              </Typography>
+              <Typography className="text-muted text-xs">{t('settings.geotagDetail')}</Typography>
             </View>
             <Switch
               isSelected={worker.data.profile.geotag_photos}
@@ -104,10 +112,10 @@ export default function SettingsScreen() {
             <Bell size={19} className="text-accent" />
             <View className="min-w-0 flex-1">
               <Typography className="text-foreground text-sm font-semibold">
-                Morning reminders
+                {t('settings.reminders')}
               </Typography>
               <Typography className="text-muted text-xs">
-                Coming with crew notifications.
+                {t('settings.remindersDetail')}
               </Typography>
             </View>
             <Switch isSelected={false} isDisabled />
@@ -115,12 +123,12 @@ export default function SettingsScreen() {
         </View>
 
         {updateProfile.isError ? (
-          <Typography className="text-danger text-sm">{updateProfile.error.message}</Typography>
+          <Typography className="text-danger text-sm">{t('settings.updateError')}</Typography>
         ) : null}
 
         <Button variant="secondary" onPress={() => void signOut()}>
           <LogOut size={18} />
-          <Button.Label>Sign out</Button.Label>
+          <Button.Label>{t('settings.signOut')}</Button.Label>
         </Button>
       </ScrollView>
     </View>
