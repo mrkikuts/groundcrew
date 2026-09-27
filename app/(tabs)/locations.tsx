@@ -72,7 +72,7 @@ export default function LocationsScreen() {
                       </Typography>
                     </View>
                   </View>
-                  <View className="bg-accent-soft rounded-lg px-2.5 py-1.5">
+                  <View className="bg-accent-soft shrink-0 rounded-lg px-2.5 py-1.5">
                     <Typography className="text-accent text-xs font-semibold">
                       {t('locations.plants', { count: plants.length })}
                     </Typography>
@@ -114,12 +114,12 @@ export default function LocationsScreen() {
                   <Button.Label>{t('locations.openMaps')}</Button.Label>
                 </Button>
               </View>
-              <View className="border-border flex-row items-center gap-2 border-t p-4">
+              <View className="border-border flex-row flex-wrap items-center gap-2 border-t p-4">
                 <Users color={muted} size={16} />
-                <Typography className="text-muted text-xs">
+                <Typography className="text-muted min-w-0 flex-1 text-xs">
                   {site.crew_names.join(' · ')}
                 </Typography>
-                <Typography className="text-foreground ml-auto text-xs font-semibold">
+                <Typography className="text-foreground text-xs font-semibold">
                   {t('locations.leads', { name: site.lead_name })}
                 </Typography>
               </View>

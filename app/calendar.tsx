@@ -95,7 +95,7 @@ export default function WorkCalendarScreen() {
           {t('home.calendarTitle')}
         </Typography>
       </View>
-      <ScrollView contentContainerClassName="gap-5 px-4 pb-safe-offset-6 pt-4">
+      <ScrollView contentContainerClassName="gap-5 px-5 pb-safe-offset-6 pt-6">
         <View className="flex-row items-center justify-between">
           <Button
             size="sm"

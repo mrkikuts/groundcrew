@@ -9,10 +9,11 @@ import { AppHeader } from '@/components/AppHeader';
 import { JobCard } from '@/components/JobCard';
 import { ErrorState, LoadingState } from '@/components/ScreenState';
 import { addDays, formatWorkdayDate, isoDate, startOfWeek, weekdayShort } from '@/lib/dates';
+import { getIntlLocale } from '@/lib/i18n';
 import { useWorkerData } from '@/lib/worker-data';
 
 export default function MyDayScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const worker = useWorkerData();
   const accentForeground = useThemeColor('accent-foreground');
   const currentWeekStart = useMemo(() => startOfWeek(new Date()), []);
@@ -96,12 +97,13 @@ export default function MyDayScreen() {
                 <Pressable
                   key={value}
                   onPress={() => setSelectedDate(value)}
+                  accessibilityLabel={formatWorkdayDate(value)}
                   className={`min-w-14 items-center rounded-xl border px-3 py-2.5 ${active ? 'border-accent bg-accent' : 'border-border bg-surface'}`}
                 >
                   <Typography
                     className={`text-xs font-semibold ${active ? 'text-accent-foreground' : 'text-foreground'}`}
                   >
-                    {weekdayShort(date, i18n.language)}
+                    {weekdayShort(date, getIntlLocale())}
                   </Typography>
                   <Typography
                     className={`mt-1 text-xs ${active ? 'text-accent-foreground/75' : 'text-muted'}`}

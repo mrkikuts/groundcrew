@@ -95,7 +95,7 @@ async function seedWorkerData(userId: string, email?: string): Promise<void> {
   if (siteError) throw siteError;
 
   const [ulemiste, hotel, villa] = sites;
-  if (!ulemiste || !hotel || !villa) throw new Error('Could not prepare assigned sites');
+  if (!ulemiste || !hotel || !villa) throw new Error(i18n.t('errors.assignedSites'));
 
   const today = new Date();
   const plantRows = (
@@ -273,7 +273,7 @@ async function loadWorkerData(userId: string, email?: string): Promise<WorkerDat
   const error = profileResult.error ?? sitesResult.error ?? plantsResult.error ?? jobsResult.error;
   if (error) throw error;
   if (!profileResult.data || !sitesResult.data || !plantsResult.data || !jobsResult.data) {
-    throw new Error('Worker data could not be loaded');
+    throw new Error(i18n.t('errors.workerData'));
   }
 
   return {

@@ -61,7 +61,7 @@ export default function SettingsScreen() {
             <View className="bg-accent-soft h-11 w-11 items-center justify-center rounded-full">
               <User size={20} className="text-accent" />
             </View>
-            <View>
+            <View className="min-w-0 flex-1">
               <Typography className="text-foreground font-semibold">
                 {worker.data.profile.full_name}
               </Typography>

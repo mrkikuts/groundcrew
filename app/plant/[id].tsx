@@ -28,7 +28,7 @@ export default function PlantDetailScreen() {
   return (
     <ScrollView
       className="bg-background flex-1"
-      contentContainerClassName="gap-5 px-5 pb-safe-offset-8 pt-5"
+      contentContainerClassName="gap-5 px-5 pb-safe-offset-8 pt-6"
       showsVerticalScrollIndicator={false}
     >
       <View className="bg-accent-soft h-40 items-center justify-center rounded-3xl">
@@ -81,11 +81,11 @@ export default function PlantDetailScreen() {
         <Typography className="text-foreground text-lg font-bold">
           {t('plants.careRhythm')}
         </Typography>
-        <View className="mt-3 flex-row gap-2">
+        <View className="mt-3 flex-row flex-wrap gap-2">
           {rhythm.map((item, index) => (
             <View
               key={item.action}
-              className={`flex-1 rounded-xl border p-3 ${index === 0 ? 'border-accent bg-accent-soft' : 'border-border bg-surface'}`}
+              className={`min-w-24 flex-1 rounded-xl border p-3 ${index === 0 ? 'border-accent bg-accent-soft' : 'border-border bg-surface'}`}
             >
               <Typography className="text-foreground text-xs font-semibold">
                 {item.action}

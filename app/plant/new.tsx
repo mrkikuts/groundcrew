@@ -113,7 +113,7 @@ export default function NewPlantScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerClassName="gap-5 px-5 pb-safe-offset-8 pt-5"
+        contentContainerClassName="gap-5 px-5 pb-safe-offset-8 pt-6"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -127,7 +127,7 @@ export default function NewPlantScreen() {
           <View className="border-border bg-surface overflow-hidden rounded-2xl border">
             <Image
               source={{ uri: photo.uri }}
-              style={{ width: '100%', height: 220 }}
+              style={{ width: '100%', height: 220, aspectRatio: 16 / 9 }}
               resizeMode="cover"
             />
             <View className="flex-row items-center p-3">
@@ -233,7 +233,7 @@ export default function NewPlantScreen() {
             </ScrollView>
           </View>
         ) : null}
-        <View className="border-border bg-surface flex-row items-center gap-3 rounded-2xl border p-4">
+        <View className="border-border bg-surface flex-row flex-wrap items-center gap-3 rounded-2xl border p-4">
           <MapPin size={20} className="text-accent" />
           <Typography className="text-foreground min-w-0 flex-1 text-sm">
             {coords

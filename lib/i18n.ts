@@ -26,6 +26,7 @@ const en = {
   navigation: {
     locations: 'Locations',
     myDay: 'My day',
+    camera: 'Camera',
     plants: 'Plants',
     settings: 'Settings',
     registerPlant: 'Register plant',
@@ -110,7 +111,7 @@ const en = {
   register: {
     loading: 'Preparing plant registration…',
     heading: 'Register new plant',
-    intro: 'Photo it where it stands.',
+    intro: 'Photograph it where it stands.',
     photoReady: 'Photo ready',
     retake: 'Retake',
     takePhoto: 'Take photo of the plant',
@@ -173,6 +174,8 @@ const en = {
   errors: {
     cameraPermission: 'Camera access is needed to save proof of work.',
     signInToFinish: 'Sign in to finish this job.',
+    assignedSites: 'Could not prepare your assigned sites.',
+    workerData: 'Your work data could not be loaded.',
   },
   data: {
     grounds: 'Grounds',
@@ -228,6 +231,7 @@ const et = {
   navigation: {
     locations: 'Asukohad',
     myDay: 'Minu päev',
+    camera: 'Kaamera',
     plants: 'Taimed',
     settings: 'Seaded',
     registerPlant: 'Registreeri taim',
@@ -375,6 +379,8 @@ const et = {
   errors: {
     cameraPermission: 'Töö tõendusfoto salvestamiseks on vaja kaamera luba.',
     signInToFinish: 'Töö lõpetamiseks logi sisse.',
+    assignedSites: 'Määratud objekte ei õnnestunud ette valmistada.',
+    workerData: 'Tööandmeid ei õnnestunud laadida.',
   },
   data: {
     grounds: 'Haljasalad',
@@ -423,13 +429,14 @@ const lv = {
     loading: 'Darba dienas ielāde…',
     errorTitle: 'Neizdevās ielādēt darbus',
     tryAgain: 'Mēģināt vēlreiz',
-    saving: 'Saglabā…',
+    saving: 'Saglabāšana…',
     cancel: 'Atcelt',
     back: 'Atpakaļ',
   },
   navigation: {
     locations: 'Vietas',
     myDay: 'Mana diena',
+    camera: 'Kamera',
     plants: 'Augi',
     settings: 'Iestatījumi',
     registerPlant: 'Reģistrēt augu',
@@ -452,7 +459,7 @@ const lv = {
     greeting: 'Sveiki, {{name}}',
     fallbackName: 'darbiniek',
     jobsDone: '{{completed}}/{{total}} darbi pabeigti',
-    weather: '13 °C · Maigs un sauss',
+    weather: '13 °C · Silts un sauss',
     weatherNote: '1 darbs pārcelts agrāk — silts laiks',
     noJobs: 'Darbi nav ieplānoti',
     clearDay: 'Šī diena ir brīva.',
@@ -577,12 +584,14 @@ const lv = {
   map: {
     unavailable: 'Karte šajā vidē nav pieejama',
     unavailableDetail:
-      'Šim skatam vajadzīga vietējā kartes komponente. Izmanto izstrādes būvējumu vai vidi, kas to atbalsta.',
+      'Šim skatam nepieciešama vietējā kartes komponente. Izmanto izstrādes būvējumu vai vidi, kas to atbalsta.',
   },
   notFound: { title: 'Ak vai!', message: 'Šis ekrāns nepastāv.', home: 'Doties uz sākuma ekrānu' },
   errors: {
     cameraPermission: 'Darba pierādījuma foto saglabāšanai vajadzīga kameras atļauja.',
     signInToFinish: 'Pieraksties, lai pabeigtu šo darbu.',
+    assignedSites: 'Neizdevās sagatavot piešķirtos objektus.',
+    workerData: 'Neizdevās ielādēt darba datus.',
   },
   data: {
     grounds: 'Apstādījumi',

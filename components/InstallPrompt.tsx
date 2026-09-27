@@ -52,7 +52,7 @@ function isIosSafari(): boolean {
   return isIos && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
 }
 
-const TAB_BAR_HEIGHT = 49;
+const TAB_BAR_HEIGHT = 72;
 
 export function InstallPrompt() {
   const { t } = useTranslation();
@@ -116,7 +116,7 @@ export function InstallPrompt() {
     return (
       <View
         style={{ bottom }}
-        className="border-border bg-card absolute right-4 left-4 z-50 flex-row items-center gap-3 rounded-lg border p-4 shadow-lg"
+        className="border-border bg-card absolute right-4 left-4 z-50 flex-row flex-wrap items-center gap-3 rounded-lg border p-4 shadow-lg"
       >
         <View className="flex-1">
           <Text.Paragraph type="body-sm" weight="semibold">
@@ -152,7 +152,7 @@ export function InstallPrompt() {
     return (
       <View
         style={{ bottom }}
-        className="border-border bg-card absolute right-4 left-4 z-50 flex-row items-center gap-3 rounded-lg border p-4 shadow-lg"
+        className="border-border bg-card absolute right-4 left-4 z-50 flex-row flex-wrap items-center gap-3 rounded-lg border p-4 shadow-lg"
       >
         <View className="flex-1">
           <Text.Paragraph type="body-sm" weight="semibold">

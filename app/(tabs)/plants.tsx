@@ -64,7 +64,7 @@ export default function PlantsScreen() {
               })}
             </Typography>
           </View>
-          <Button size="sm" onPress={() => router.push('/plant/new')}>
+          <Button className="shrink-0" size="sm" onPress={() => router.push('/plant/new')}>
             <Plus size={17} />
             <Button.Label>{t('plants.add')}</Button.Label>
           </Button>

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Button, Typography, useThemeColor } from 'heroui-native';
 import { Camera, CheckCircle2, Leaf, MapPin } from 'lucide-react-native';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppHeader } from '@/components/AppHeader';
@@ -21,7 +21,10 @@ export default function CameraScreen() {
   return (
     <View className="bg-background flex-1">
       <AppHeader />
-      <View className="pb-safe-offset-28 flex-1 gap-6 px-5 pt-6">
+      <ScrollView
+        contentContainerClassName="gap-5 px-5 pb-safe-offset-28 pt-6"
+        showsVerticalScrollIndicator={false}
+      >
         <View>
           <Typography className="text-accent mb-1 text-xs font-bold">
             {t('camera.eyebrow')}
@@ -67,13 +70,13 @@ export default function CameraScreen() {
           </View>
           <MapPin size={18} className="text-muted" />
         </Button>
-        <View className="mt-auto items-center gap-2 pb-4">
+        <View className="items-center gap-2 pt-2">
           <Camera size={22} className="text-muted" />
           <Typography className="text-muted text-center text-xs">
             {t('camera.privatePhotos')}
           </Typography>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }

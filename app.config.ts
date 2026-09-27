@@ -16,6 +16,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     scheme: 'goldmanstocks',
+    locales: {
+      en: './locales/en.json',
+      et: './locales/et.json',
+      lv: './locales/lv.json',
+    },
     runtimeVersion: {
       policy: 'appVersion',
     },

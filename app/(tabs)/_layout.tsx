@@ -65,9 +65,15 @@ export default function TabLayout() {
           name="camera"
           options={{
             title: '',
+            tabBarAccessibilityLabel: t('navigation.camera'),
             tabBarIcon: () => <Camera color={accentForeground} size={27} />,
             tabBarButton: ({ ref: _ref, ...props }) => (
-              <Pressable {...props} accessibilityRole="button" className="flex-1 items-center">
+              <Pressable
+                {...props}
+                accessibilityLabel={t('navigation.camera')}
+                accessibilityRole="button"
+                className="flex-1 items-center"
+              >
                 <View className="border-background bg-accent -mt-7 h-16 w-16 items-center justify-center rounded-full border-4 shadow-lg">
                   <Camera color={accentForeground} size={27} />
                 </View>
